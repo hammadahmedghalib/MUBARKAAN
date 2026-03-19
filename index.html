@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Luxury Eid Mubarak Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  margin:0;
+  color:#f5e6a3;
+  overflow-x:hidden;
+  background: radial-gradient(circle at top, #1a1a1a, #000000), url('https://www.transparenttextures.com/patterns/arabesque.png');
+}
+section {padding:70px 20px; text-align:center; position:relative;}
+.card {
+  background: rgba(255,215,0,0.08);
+  backdrop-filter: blur(20px);
+  padding:35px;
+  margin:20px auto;
+  border-radius:25px;
+  max-width:520px;
+  box-shadow:0 0 30px rgba(255,215,0,0.25);
+  animation: fadeUp 1.2s ease forwards;
+}
+button {
+  background:linear-gradient(45deg,#ffd700,#f5e6a3);
+  border:none;
+  padding:14px 25px;
+  border-radius:30px;
+  cursor:pointer;
+  font-weight:bold;
+  width:80%;
+  margin:10px auto;
+  display:block;
+  transition:0.3s;
+}
+button:hover {transform:scale(1.05); box-shadow:0 0 15px gold;}
+input {
+  padding:14px;
+  border-radius:30px;
+  border:none;
+  margin:12px;
+  width:80%;
+  text-align:center;
+}
+@keyframes fadeUp {from {opacity:0; transform:translateY(40px);} to {opacity:1; transform:translateY(0);} }
+.moon {position:absolute; top:20px; left:-100px; font-size:40px; animation: moveMoon 25s linear infinite;}
+@keyframes moveMoon {from { left:-100px; } to { left:100%; }}
+.star {position: fixed; width: 2px; height: 2px; background: gold; border-radius:50%; animation: twinkle 2s infinite alternate;}
+@keyframes twinkle {from { opacity:0.2; } to { opacity:1; }}
+canvas {position:fixed; top:0; left:0; pointer-events:none; z-index:0;}
+.mosque {width:100%; margin-top:40px; opacity:0.9;}
+h1 {
+  font-size:3rem;
+  letter-spacing:2px;
+  background: linear-gradient(90deg, #ffd700, #f5e6a3, #ffd700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 
+    0 0 1px rgba(255,215,0,0.5),
+    0 0 3px rgba(255,215,0,0.3),
+    0 0 5px rgba(255,215,0,0.2);
+  font-weight: 900;
+  animation: glowText 2s ease-in-out infinite alternate;
+}
+@keyframes glowText {
+  from {text-shadow:0 0 1px #ffd700, 0 0 3px #f5e6a3, 0 0 5px #ffd700;}
+  to   {text-shadow:0 0 2px #ffd700, 0 0 5px #f5e6a3, 0 0 8px #ffd700;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<section id="home">
+<div class="moon">🌙</div>
+<div class="card" id="mainCard">
+<h1 id="greeting"></h1>
+<p id="dua"></p>
+<input type="text" id="nameInput" placeholder="Enter Your Name">
+<button id="generateBtn" onclick="showGreeting()">✨ Reveal Your Eid Greeting</button>
+</div>
+
+<svg class="mosque" viewBox="0 0 500 150">
+  <rect x="50" y="70" width="400" height="80" fill="#222"/>
+  <circle cx="250" cy="70" r="40" fill="#222"/>
+  <rect x="90" y="40" width="20" height="60" fill="#222"/>
+  <rect x="390" y="40" width="20" height="60" fill="#222"/>
+</svg>
+</section>
+
+<section id="about">
+<div class="card">
+<h2>🌙 About Eid</h2>
+<p>Eid ul Fitr is a celebration of gratitude, reflection, and unity. May Allah fill your life with نور (light), برکت (blessings), and خوشی (happiness) ✨</p>
+</div>
+</section>
+
+<section id="wishes">
+<div class="card">
+<h2>💌 Send Wishes</h2>
+<input type="text" id="wishInput" placeholder="Write your wish">
+<button onclick="addWish()">Send Wish</button>
+<div id="wishList"></div>
+</div>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyA41EMtHuGDwNNi8yvEMGu-XVYfUJa-2rk",
+  authDomain: "eid-mubarkan.firebaseapp.com",
+  databaseURL: "https://eid-mubarkan-default-rtdb.firebaseio.com",
+  projectId: "eid-mubarkan",
+  storageBucket: "eid-mubarkan.appspot.com",
+  messagingSenderId: "411273109280",
+  appId: "1:411273109280:web:a494f959c83c7af4b50145",
+  measurementId: "G-3YHR2M1GME"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Owner key from URL
+const params = new URLSearchParams(window.location.search);
+const ownerKey = params.get("owner");
+
+// Save wish
+function saveWish(name, wishText){
+  db.ref("wishes").push({name:name, wish:wishText, timestamp:Date.now()});
+}
+
+// Add wish
+function addWish(){
+  const input=document.getElementById("wishInput");
+  const name=document.getElementById("nameInput").value || "Friend";
+  const wishText=input.value;
+  if(wishText.trim()==='') return;
+  saveWish(name, wishText);
+  input.value='';
+  alert("Your wish has been sent 🤍");
+}
+
+// Fetch all wishes for owner
+function fetchAllWishes(){
+  db.ref("wishes").once("value", snapshot=>{
+    const data=snapshot.val();
+    if(!data) return;
+    const list=document.getElementById("wishList");
+    list.innerHTML="<h3>All Wishes:</h3>";
+    Object.values(data).forEach(item=>{
+      const div=document.createElement("div");
+      div.className='card';
+      div.innerText=`${item.name}: ${item.wish}`;
+      list.appendChild(div);
+    });
+  });
+}
+
+// Surprise greeting
+function showGreeting(){
+  const name=document.getElementById("nameInput").value;
+  if(name.trim()!==''){
+    document.getElementById('greeting').innerText=`✨ Eid Mubarak, ${name}! ✨`;
+    document.getElementById('dua').innerText=`On this joyous occasion of Eid ul Fitr, may Allah bless you and your family with endless happiness, prosperity, and peace. May your prayers be accepted, your days filled with smiles, and your heart be lightened with love and blessings 🤲🌙✨`;
+    launchFireworks();
+    document.getElementById("nameInput").style.display="none";
+    document.getElementById("generateBtn").style.display="none";
+    const card=document.getElementById("mainCard");
+    const moreBtn=document.createElement("button");
+    moreBtn.innerText='🌟 More';
+    moreBtn.onclick=function(){
+      card.style.display='none';
+      document.getElementById("about").scrollIntoView({behavior:'smooth'});
+    };
+    card.appendChild(moreBtn);
+  }
+}
+
+// Stars animation
+for(let i=0;i<100;i++){
+  const star=document.createElement('div');
+  star.className='star';
+  star.style.top=Math.random()*100+'vh';
+  star.style.left=Math.random()*100+'vw';
+  star.style.animationDuration=(Math.random()*3+1)+'s';
+  document.body.appendChild(star);
+}
+
+// Fireworks
+const canvas=document.getElementById('fireworks');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let particles=[];
+function launchFireworks(){
+  for(let i=0;i<150;i++){
+    particles.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height/2, vx:(Math.random()-0.5)*8, vy:(Math.random()-0.5)*8, alpha:1});
+  }
+}
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.vx; p.y+=p.vy; p.alpha-=0.01;
+    ctx.fillStyle=`rgba(255,215,0,${p.alpha})`;
+    ctx.fillRect(p.x,p.y,3,3);
+    if(p.alpha<=0) particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Load wishes if owner
+window.onload=function(){
+  if(ownerKey==="eid2026private"){
+    fetchAllWishes();
+  }
+};
+</script>
+
+</body>
+</html>
